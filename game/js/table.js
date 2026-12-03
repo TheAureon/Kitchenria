@@ -77,7 +77,10 @@ function makeChipEl(ids) {
   el.title = one ? `${one.name} — ${one.desc}` : name;
   if (one?.hot && !one.burnt) el.classList.add('is-hot');
   if (one?.frozen) el.classList.add('is-frozen');
-  el.innerHTML = `${one?.hot && !one.burnt ? '<span class="chip-steam" aria-hidden="true"><i></i><i></i><i></i></span>' : ''}<span class="chip-art">${one ? renderArt(one) : stackArt(ids)}</span><span class="chip-name">${esc(one ? name : t('chip.stackName', { n: ids.length }))}</span>`
+  if (one?.burnt) el.classList.add('is-burnt');
+  if (one && one.rawW > 0.15) el.classList.add('is-raw');
+  const badge = one ? (one.burnt ? '✕' : one.frozen ? '❄' : one.hot ? '♨' : one.rawW > 0.15 ? '!' : '') : '';
+  el.innerHTML = `${badge ? `<span class="chip-badge" aria-hidden="true">${badge}</span>` : ''}${one?.hot && !one.burnt ? '<span class="chip-steam" aria-hidden="true"><i></i><i></i><i></i></span>' : ''}<span class="chip-art">${one ? renderArt(one) : stackArt(ids)}</span><span class="chip-name">${esc(one ? name : t('chip.stackName', { n: ids.length }))}</span>`
     + (one ? '' : `<span class="stack-list">${ids.map((id) => `<span>${esc(getItem(id).name)}</span>`).join('')}</span>`);
   el.dataset.newLabel = t('shelf.new');
   el.style.setProperty('--blink', `${(-Math.random() * 6).toFixed(2)}s`); // faces don't all blink together

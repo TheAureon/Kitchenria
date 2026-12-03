@@ -4,7 +4,8 @@
 // Only finished dishes are kept for good (in the Recipe Book). Things you make along
 // the way (dough, chopped tomato…) only live on the counter until you use them.
 
-const SAVE_KEY = 'kitchenria.save.v3';
+export const SAVE_KEY = 'kitchenria.save.v3';
+let frozen = false; // true once the save was replaced or wiped, so leaving the page doesn't write the old one back
 
 export const state = {
   version: 3,
@@ -44,8 +45,17 @@ export function save() {
 }
 export function saveNow() {
   clearTimeout(timer);
+  if (frozen) return;
   // forget in-between food that is no longer on the counter or the plate
   const used = new Set([...state.table.flatMap((c) => c.ids), ...state.plate]);
   for (const id of Object.keys(state.creations)) if (!used.has(id)) delete state.creations[id];
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) { console.warn('[Kitchenria] Save failed', e); }
+}
+
+/** Replaces the whole save (loading a backup) or wipes it (data = null). The page reloads afterwards. */
+export function replaceSave(data) {
+  frozen = true;
+  clearTimeout(timer);
+  if (data) localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+  else localStorage.removeItem(SAVE_KEY);
 }

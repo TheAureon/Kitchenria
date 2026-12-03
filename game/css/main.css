@@ -38,9 +38,10 @@
 
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; overflow: hidden; max-width: 100vw; }
+html { font-size: calc(16px * var(--text-scale)); } /* Settings → Text size scales everything written in rem */
 body {
   font-family: var(--font);
-  font-size: calc(16px * var(--text-scale));
+  font-size: 1rem;
   color: var(--ink);
   background: var(--paper) var(--grain);
   overflow: hidden;
@@ -983,3 +984,42 @@ dialog.book-dialog { width: min(760px, 96vw); max-width: 96vw; }
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
 }
 .reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+
+/* ---------- 12. settings ---------- */
+.settings-body { display: flex; flex-direction: column; gap: 14px; }
+.settings-body section { padding: 10px 12px; background: rgba(255, 248, 236, .7); border: 2px solid var(--ink-soft); border-radius: 14px; }
+.settings-body h3 { margin: 0 0 8px; font-size: 1.05rem; }
+.setting-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0 8px; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.seg button { padding: 3px 12px; border: 2px solid var(--ink); border-radius: 99px; background: var(--cream); font-weight: 560; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--cream); }
+.settings-body select { padding: 4px 10px; border: 2px solid var(--ink); border-radius: 10px; background: var(--cream); }
+.setting-note { margin: 0 0 8px; font-size: .85rem; opacity: .8; }
+.setting-note.about { text-align: center; }
+.save-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.plain-btn.danger { border-color: #b23a30; color: #9a2e25; }
+.confirm-box { margin-top: 10px; padding: 10px 12px; background: #fff3c4; border: 2.5px solid var(--ink); border-radius: 12px; }
+.confirm-box p { margin: 0 0 8px; }
+.confirm-box span { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* Extra symbols (colour-blind friendly): states get a symbol, not just a colour */
+.chip-badge { display: none; }
+.symbols .chip-badge {
+  position: absolute; top: 2px; left: 6px; z-index: 3; min-width: 22px; height: 22px; padding: 0 4px; display: grid; place-items: center;
+  font-size: .8rem; font-weight: 700; background: var(--cream); border: 2px solid var(--ink); border-radius: 99px; pointer-events: none;
+}
+.symbols .chip.selected .chip-art { outline: 3px dashed var(--ink); outline-offset: 4px; border-radius: 16px; }
+.symbols .appliance.target, .symbols .has-selection .appliance { outline: 3px dashed var(--ink); outline-offset: 2px; }
+.symbols .daily-btn:not(.done)::after { content: '!'; width: 14px; height: 14px; top: -2px; right: -2px; display: grid; place-items: center; font-size: .65rem; font-weight: 800; color: #fff; }
+.symbols .dish-stars, .symbols .review-score { text-decoration: underline dotted; }
+
+/* ---------- 13. the first lesson ---------- */
+.tutorial .table-hint { display: none; }
+.tut-ring { position: fixed; z-index: 80; pointer-events: none; border: 3.5px dashed var(--red); border-radius: 18px; box-shadow: 0 0 0 6px rgba(255, 212, 94, .55); animation: tut-pulse 1.2s ease-in-out infinite; }
+@keyframes tut-pulse { 50% { box-shadow: 0 0 0 12px rgba(255, 212, 94, .25); } }
+.tut-bubble { position: fixed; z-index: 85; padding: 12px 14px; background: var(--cream); border: 3px solid var(--ink); border-radius: var(--radius-wobbly); box-shadow: 0 6px 0 var(--ink-soft); animation: toast-in .3s cubic-bezier(.3, 1.5, .5, 1); }
+.tut-step { margin: 0 0 4px; font-size: .75rem; font-weight: 650; opacity: .65; text-transform: uppercase; letter-spacing: .5px; }
+.tut-text { margin: 0 0 10px; font-size: .98rem; line-height: 1.35; }
+.tut-btns { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.tut-btns .tut-next { border-style: solid; background: var(--sun); font-weight: 600; }
+.tut-btns .big-btn { padding: 6px 18px; }

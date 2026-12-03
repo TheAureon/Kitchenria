@@ -42,10 +42,11 @@ async function clearSpot(page) {
   });
 }
 /** Presses Start on the title screen and waits for it to slide away. */
-async function startGame(page) {
+async function startGame(page, { lesson = false } = {}) {
   await page.waitForSelector('#title .t-start');
   await page.locator('#title .t-start').click({ force: true }); // it gently "breathes", so it's never perfectly still
   await page.waitForSelector('#title', { state: 'hidden' });
+  if (!lesson && await page.locator('.tut-skip').count()) await page.click('.tut-skip'); // the first lesson has its own section
 }
 
 (async () => {
@@ -380,8 +381,8 @@ async function startGame(page) {
   await lp.evaluate(() => document.getElementById('cat').click());
   check(await chip(lp, 'Milk').count() === 0 && +(await lp.textContent('#hearts-count')) === h0 + 3, 'a saucer of milk: Mochi is thrilled (+2 hearts)');
   // weather & light
-  await lp.click('#btn-hearts'); await lp.click('#decorate [data-tab="weather"]');
-  check(/winter/.test(await lp.textContent('.season-now')), 'Decorate → Weather & light says which season it is');
+  await lp.click('#btn-settings'); await lp.waitForSelector('#settings[open]');
+  check(/winter/.test(await lp.textContent('.season-now')), 'Settings → Weather & light says which season it is');
   await lp.click('.switch-row:has([data-set="rain"])');
   check(await lp.evaluate(() => document.body.classList.contains('raining')) && await lp.locator('#window-slot .rainfall').count() === 1, 'rain can be switched on: rain falls past the window');
   check(await lp.locator('#lighting').isVisible(), 'lighting effects are on by default');
@@ -394,6 +395,77 @@ async function startGame(page) {
   await lp.waitForTimeout(500);
   await lp.goto(BASE); await lp.waitForSelector('body.ready'); await startGame(lp);
   check(await lp.evaluate(() => document.body.classList.contains('raining') && document.body.classList.contains('low-power')), 'weather and Low Power are remembered');
+
+  // ---------------- the first lesson & settings (Stage 4) ----------------
+  console.log('First lesson & settings:');
+  const tctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, acceptDownloads: true });
+  const tp = await tctx.newPage();
+  watch(tp, 'lesson');
+  await tp.goto(BASE + '?season=autumn');
+  await tp.waitForSelector('body.ready'); await startGame(tp, { lesson: true });
+  check(await tp.locator('.tut-bubble').count() === 1 && /Flour/.test(await tp.textContent('.tut-bubble')), 'a brand-new cook gets a first lesson (step 1: the flour)');
+  check(await tp.locator('.ai-offer').count() === 0, 'the AI offer waits until the lesson is over');
+  await mouseDrag(tp, await center(tp, tile('flour')), [420, 560]);
+  await tp.waitForTimeout(600);
+  check(/Water/.test(await tp.textContent('.tut-bubble')), 'the lesson moves on by itself when the flour is on the counter');
+  await mouseDrag(tp, await center(tp, tile('water')), await chipAt(tp, 'Flour'));
+  await tp.waitForTimeout(600);
+  check(/Hands/.test(await tp.textContent('.tut-bubble')), 'step 3: the hands');
+  await mouseDrag(tp, await center(tp, tool('hands')), await chipAt(tp, 'Stack of 2'));
+  await tp.waitForTimeout(600);
+  check(/Oven/.test(await tp.textContent('.tut-bubble')), 'step 4: the oven');
+  await mouseDrag(tp, await chipAt(tp, 'Dough'), await center(tp, appliance('oven')));
+  await tp.waitForTimeout(1700);
+  check(/Plate/.test(await tp.textContent('.tut-bubble')), 'step 5: serve it');
+  await tp.screenshot({ path: SHOTS + 'lesson.png' });
+  await mouseDrag(tp, await chipAt(tp, 'Bread'), await center(tp, appliance('plate')));
+  await tp.click('.appliance[data-tool="plate"] .serve-btn');
+  await tp.waitForSelector('#review[open]');
+  await tp.waitForTimeout(1500);
+  await tp.click('#review .big-btn');
+  await tp.waitForTimeout(700);
+  check(/Recipe Book/.test(await tp.textContent('.tut-bubble')), 'after the review, the last step shows the Recipe Book');
+  await tp.click('.tut-done');
+  check(await tp.locator('.tut-bubble').count() === 0, '"Let\'s cook!" ends the lesson');
+  await tp.waitForTimeout(3000);
+  check(await tp.locator('.ai-offer').count() === 1, 'then the AI offer appears');
+  await tp.click('.ai-offer [data-a="no"]');
+  // settings
+  await tp.click('#btn-settings'); await tp.waitForSelector('#settings[open]');
+  await tp.click('#settings [data-size="huge"]');
+  check(parseFloat(await tp.evaluate(() => getComputedStyle(document.documentElement).fontSize)) > 20, 'Settings → Text size: Extra large makes the text bigger');
+  await tp.click('#settings .switch-row:has([data-comfort="reduceMotion"])');
+  await tp.click('#settings .switch-row:has([data-comfort="symbols"])');
+  check(await tp.evaluate(() => document.documentElement.classList.contains('reduce-motion') && document.body.classList.contains('symbols')), 'Less motion and Extra symbols can be switched on');
+  check(await tp.locator('#settings .weather-box [data-set="rain"]').count() === 1, 'Weather & light now lives in Settings');
+  const dl = tp.waitForEvent('download');
+  await tp.click('#settings [data-act="export"]');
+  const file = await dl;
+  const backup = require('fs').readFileSync(await file.path(), 'utf8');
+  check(/kitchenria-backup-\d{4}-\d\d-\d\d\.json/.test(file.suggestedFilename()) && JSON.parse(backup).save.tutorialDone === true, `a backup downloads (${file.suggestedFilename()})`);
+  await tp.keyboard.press('Escape');
+  await tp.mouse.click(700, 650);
+  await tp.click('#btn-clear');
+  await tp.click('#btn-settings'); await tp.waitForSelector('#settings[open]');
+  await tp.click('#settings [data-act="reset"]');
+  check(await tp.locator('#settings .confirm-box:not([hidden])').count() === 1, 'Start over asks first');
+  await tp.click('#settings .confirm-box [data-c="yes"]');
+  await tp.waitForSelector('body.ready'); await tp.waitForTimeout(300);
+  check(await tp.evaluate(() => !JSON.parse(localStorage.getItem('kitchenria.save.v3') || '{"dishes":{}}').tutorialDone), 'after starting over, the kitchen is brand new');
+  check(parseFloat(await tp.evaluate(() => getComputedStyle(document.documentElement).fontSize)) < 17, '…with normal text size again');
+  await startGame(tp);
+  await tp.click('#btn-settings'); await tp.waitForSelector('#settings[open]');
+  await tp.setInputFiles('#settings [data-act="file"]', { name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(backup) });
+  await tp.waitForSelector('#settings .confirm-box:not([hidden])');
+  check(/1 dishes|1 dish/.test(await tp.textContent('#settings .confirm-box')), 'loading the backup says what is in it');
+  await tp.click('#settings .confirm-box [data-c="yes"]');
+  await tp.waitForSelector('body.ready'); await startGame(tp);
+  check(/1 dish /.test(await tp.textContent('#book-summary')) && await tp.locator('.tut-bubble').count() === 0, 'the backup is back: 1 dish served, no lesson');
+  await tp.click('#btn-settings'); await tp.waitForSelector('#settings[open]');
+  await tp.setInputFiles('#settings [data-act="file"]', { name: 'oops.json', mimeType: 'application/json', buffer: Buffer.from('{"hello":1}') });
+  await tp.waitForTimeout(300);
+  check(/isn.t a Kitchenria backup/.test(await tp.textContent('.toasts')), 'a wrong file is refused kindly');
+  await tp.keyboard.press('Escape');
 
   // ---------------- more food (Stage 3) ----------------
   console.log('More food:');

@@ -25,11 +25,13 @@ import { initDecor } from './decorate.js';
 import { initDaily, dailyDone } from './daily.js';
 import { initCat, catAt, catNotice, give as giveToCat } from './cat.js';
 import { initAtmosphere } from './atmosphere.js';
+import { initSettings } from './settings.js';
+import { startTutorial, wantsTutorial } from './tutorial.js';
 
 async function boot() {
-  await Promise.all([loadLanguage('en'), loadData()]);
+  loadSave(); // first, so we know which language to load
+  await Promise.all([loadLanguage(state.settings.lang || 'en'), loadData()]);
   applyToPage();
-  loadSave();
   await loadSavedTexts(); // names and reviews the AI wrote before (works offline)
 
   initShelf({
@@ -92,6 +94,7 @@ async function boot() {
   initSound();
   initDecor();
   initAtmosphere();
+  initSettings({ startTutorial: () => startTutorial() });
   initDaily();
   initVisitors({
     selectedIds: peekSelected,
@@ -116,7 +119,8 @@ async function boot() {
 
   // the title screen, then into the kitchen
   await showTitle({ openBook, openAi: openAiPanel });
-  scheduleOffer();
+  // brand-new cooks get a little lesson first; the AI offer waits until it's over
+  if (wantsTutorial()) startTutorial(scheduleOffer); else scheduleOffer();
 }
 
 const HAND_SOUND = { squeeze: 'stir', peel: 'pick', crack: 'chop', tear: 'poof', shape: 'grind', toss: 'stir', season: 'freeze', crumble: 'grind', garnish: 'freeze' };

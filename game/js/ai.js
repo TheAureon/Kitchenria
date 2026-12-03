@@ -225,6 +225,20 @@ export async function loadSavedTexts() {
     req.onerror = () => resolve();
   });
 }
+/** All saved AI names and reviews (for the backup file). */
+export function exportTexts() { return Object.fromEntries(memory); }
+/** Puts AI names and reviews from a backup file back. */
+export async function importTexts(texts) {
+  const d = await db();
+  for (const [k, v] of Object.entries(texts || {})) { memory.set(k, v); if (d) d.transaction('texts', 'readwrite').objectStore('texts').put(v, k); }
+  if (d) await new Promise((r) => setTimeout(r, 200)); // let the writes finish before the page reloads
+}
+/** Forgets every saved AI answer (Start over). */
+export async function clearTexts() {
+  memory.clear();
+  const d = await db();
+  if (d) await new Promise((r) => { const tx = d.transaction('texts', 'readwrite'); tx.objectStore('texts').clear(); tx.oncomplete = r; tx.onerror = r; });
+}
 function remember(key, value) {
   memory.set(key, value);
   db().then((d) => { if (d) d.transaction('texts', 'readwrite').objectStore('texts').put(value, key); });

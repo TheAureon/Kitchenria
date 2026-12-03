@@ -3,11 +3,11 @@
 //   * lighting effects: sunlight through the window that follows the real time of day,
 //     a warm lamp glow in the evening, steam over hot food
 //   * Low Power mode: switches off moving decorations and lighting to save battery
-// The switches live in Decorate → "Weather & light".
+// The switches live in Settings → "Weather & light".
 
 import { state, save } from './state.js';
 import { audioParts, play } from './audio.js';
-import { applyDecor, addShopTab, isNight } from './decorate.js';
+import { applyDecor, isNight } from './decorate.js';
 import { currentSeason } from './season.js';
 import { render as renderShelf } from './shelf.js';
 import { t } from './i18n.js';
@@ -32,7 +32,6 @@ export function initAtmosphere() {
   const wake = () => { if (S().rain) startRainSound(); };
   window.addEventListener('pointerdown', wake, { once: true });
   window.addEventListener('keydown', wake, { once: true });
-  addShopTab('weather', renderPanel);
 }
 
 /** Applies all switches to the page. */
@@ -107,8 +106,8 @@ function startRainSound() {
 }
 function stopRainSound() { rainSound?.stop(); rainSound = null; }
 
-// ---------- Decorate → Weather & light ----------
-function renderPanel(box, reopen) {
+// ---------- Settings → Weather & light ----------
+export function renderWeather(box, reopen) {
   const sw = (key, on, hint = '') => `<label class="switch-row">
       <span><strong>${esc(t(`atmo.${key}`))}</strong>${hint ? `<small>${esc(hint)}</small>` : ''}</span>
       <input type="checkbox" role="switch" data-set="${key}" ${on ? 'checked' : ''}><span class="switch" aria-hidden="true"></span></label>`;
