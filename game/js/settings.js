@@ -5,7 +5,7 @@
 import { state, save, saveNow, replaceSave } from './state.js';
 import { t } from './i18n.js';
 import { play } from './audio.js';
-import { esc, toast } from './effects.js';
+import { esc, toast, downloadBlob } from './effects.js';
 import { renderWeather } from './atmosphere.js';
 import { exportTexts, importTexts, clearTexts } from './ai.js';
 
@@ -134,15 +134,6 @@ function exportSave() {
   downloadBlob(blob, `kitchenria-backup-${day}.json`);
   play('coin');
   toast({ kind: 'soft', body: esc(t('settings.exported')), ms: 3200 });
-}
-
-/** Saves a file to the player's Downloads folder (works offline too). */
-export function downloadBlob(blob, name) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = name;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
 function readBackup(file, dlg) {

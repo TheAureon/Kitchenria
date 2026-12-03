@@ -39,7 +39,7 @@ const starSvg = (fill, i) => `<span class="star" style="--fill:${fill}%; --i:${i
  * Opens the review card. Resolves when the player closes it.
  * @param {object} r  result from kitchen.serve(): { dish, score, firstTime, isNewSig, earned }
  */
-export function showReview(r, pending = null) {
+export function showReview(r, pending = null, { onPostcard } = {}) {
   return new Promise((resolve) => {
     const dlg = document.getElementById('review');
     const { dish, score } = r;
@@ -59,9 +59,14 @@ export function showReview(r, pending = null) {
         </div>
         ${r.firstTime ? '' : `<p class="review-again">${esc(t('review.again'))}</p>`}
         <p class="review-points">${esc(t('review.saved'))}</p>
-        <button class="big-btn" value="close" autofocus>${esc(t('review.keep'))}</button>
+        <div class="review-btns">${onPostcard ? `<button type="button" class="plain-btn postcard-btn">📮 ${esc(t('postcard.make'))}</button>` : ''}
+        <button class="big-btn" value="close" autofocus>${esc(t('review.keep'))}</button></div>
       </form>`;
     dlg.setAttribute('aria-labelledby', 'review-dish');
+    dlg.querySelector('.postcard-btn')?.addEventListener('click', () => {
+      const text = dlg.querySelector('.review-text')?.textContent.replace(/^“|”$/g, '') || score.review;
+      onPostcard({ dish: { ...dish, name: dlg.querySelector('.review-dish')?.firstChild?.textContent.trim() || dish.name }, stars: score.stars, review: text });
+    });
     dlg.addEventListener('close', () => resolve(), { once: true });
     dlg.showModal();
     if (pending) {

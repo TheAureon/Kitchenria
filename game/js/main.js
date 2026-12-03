@@ -27,6 +27,7 @@ import { initCat, catAt, catNotice, give as giveToCat } from './cat.js';
 import { initAtmosphere } from './atmosphere.js';
 import { initSettings } from './settings.js';
 import { startTutorial, wantsTutorial } from './tutorial.js';
+import { savePostcard } from './postcard.js';
 
 async function boot() {
   loadSave(); // first, so we know which language to load
@@ -78,7 +79,7 @@ async function boot() {
       const pending = !r.aiDone && ai.status === 'ready'
         ? reviewDish(r.dish, r.score).then((v) => { if (v) updateReview(r.dish.id, v); return v; })
         : null;
-      await showReview(r, pending);
+      await showReview(r, pending, { onPostcard: savePostcard });
       updateTop();
       if (r.favFirst) {
         play('discover');

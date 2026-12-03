@@ -1023,3 +1023,9 @@ dialog.book-dialog { width: min(760px, 96vw); max-width: 96vw; }
 .tut-btns { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
 .tut-btns .tut-next { border-style: solid; background: var(--sun); font-weight: 600; }
 .tut-btns .big-btn { padding: 6px 18px; }
+
+/* ---------- 14. postcards ---------- */
+.review-btns { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+.dish-wrap { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
+.dish-wrap .postcard-btn { display: none; align-self: center; font-size: .8rem; padding: 3px 12px; }
+.dish-wrap:has(.dish-card[aria-expanded="true"]) .postcard-btn { display: inline-block; }

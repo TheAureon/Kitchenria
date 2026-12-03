@@ -422,6 +422,12 @@ async function startGame(page, { lesson = false } = {}) {
   await tp.click('.appliance[data-tool="plate"] .serve-btn');
   await tp.waitForSelector('#review[open]');
   await tp.waitForTimeout(1500);
+  const pc = tp.waitForEvent('download');
+  await tp.click('#review .postcard-btn');
+  const card = await pc;
+  const png = require('fs').readFileSync(await card.path());
+  require('fs').writeFileSync(SHOTS + 'postcard.png', png);
+  check(/^kitchenria-postcard-.*\.png$/.test(card.suggestedFilename()) && png.length > 20000 && png.slice(1, 4).toString() === 'PNG', `the review card makes a postcard picture (${card.suggestedFilename()}, ${Math.round(png.length / 1024)} KB)`);
   await tp.click('#review .big-btn');
   await tp.waitForTimeout(700);
   check(/Recipe Book/.test(await tp.textContent('.tut-bubble')), 'after the review, the last step shows the Recipe Book');

@@ -11,6 +11,7 @@ import { animalFace, animalSilhouette } from './animals.js';
 import { weeklyFavourite, favouriteFound } from './cozy.js';
 import { cookHow, howSummary } from './recipes.js';
 import { play } from './audio.js';
+import { savePostcard } from './postcard.js';
 
 let tab = 'dishes';
 let sort = 'newest';
@@ -44,6 +45,7 @@ function openTab(dlg) {
     const open = c.classList.toggle('open');
     c.setAttribute('aria-expanded', String(open));
   }));
+  body.querySelectorAll('[data-postcard]').forEach((b) => b.addEventListener('click', () => { const rec = state.dishes[b.dataset.postcard]; if (rec) savePostcard(rec); }));
   body.querySelectorAll('[data-sort]').forEach((b) => b.addEventListener('click', () => { sort = b.dataset.sort; openTab(dlg); }));
   body.querySelectorAll('[data-cfilter]').forEach((b) => b.addEventListener('click', () => { classicFilter = b.dataset.cfilter; openTab(dlg); }));
   body.querySelectorAll('[data-hint]').forEach((b) => b.addEventListener('click', () => {
@@ -79,7 +81,7 @@ function dishes() {
     <div class="book-bar"><span>${esc(t(count === 1 ? 'book.summaryOne' : 'book.summary', { n: count, avg: avg.toFixed(1) }))}</span>
       <span class="book-sort">${['newest', 'best'].map((k) => `<button type="button" data-sort="${k}" aria-pressed="${sort === k}">${esc(t(`book.sort.${k}`))}</button>`).join('')}</span></div>
     <div class="dish-grid">${recs.map(({ dish, stars, review }) => `
-    <button type="button" class="dish-card" aria-expanded="false">
+    <div class="dish-wrap"><button type="button" class="dish-card" aria-expanded="false">
       <span class="dish-art">${renderArt(dish)}</span>
       <span class="dish-name">${esc(dish.name)}</span>
       <span class="dish-stars" aria-label="${esc(t('review.stars', { s: stars.toFixed(1) }))}">${starsText(stars)} <b>${stars.toFixed(1)}</b></span>
@@ -87,7 +89,7 @@ function dishes() {
         <span class="dish-review">“${esc(review)}”</span>
         <span class="dish-with">${esc(t('book.madeWith', { list: (dish.components || []).map((c) => c.name).join(', ') }))}</span>
       </span>
-    </button>`).join('')}</div>`;
+    </button><button type="button" class="plain-btn postcard-btn" data-postcard="${esc(dish.id)}">📮 ${esc(t('postcard.make'))}</button></div>`).join('')}</div>`;
 }
 
 /** The dish a classic's recipe makes, cooked once and remembered (for its sketch). */

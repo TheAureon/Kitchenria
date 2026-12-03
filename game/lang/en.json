@@ -1666,5 +1666,8 @@
   "tut.book": "Everything you serve goes into your Recipe Book, with 472 classic dishes to discover (and hints if you get stuck). Friends will knock at the window too. Have fun!",
   "tut.next": "Next",
   "tut.skip": "Skip the lesson",
-  "tut.finish": "Let’s cook!"
+  "tut.finish": "Let’s cook!",
+  "postcard.make": "Postcard",
+  "postcard.greetings": "Greetings from my kitchen!",
+  "postcard.saved": "Postcard saved to your Downloads folder. Send it to someone you love!"
 }
