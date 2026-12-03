@@ -54,9 +54,9 @@ Progress is saved separately for each way of playing (and each website), so the 
 
 ### 🐈 Kitchen life
 * **Mochi the kitchen cat** naps, sits, washes her paws and wanders along the front of the counter. **Tap her** for a purr (and 1 ♥ the first time each day). Drop a **treat** on her (fish, chicken, milk, cream or cheese) and she's thrilled: 2 ♥ once a day. She politely refuses things that are bad for cats, like chocolate, onion or garlic.
-* **Seasons follow your calendar.** The view from the window changes (spring blossom, summer butterflies, autumn leaves, winter snow) and the pantry gets an **In season** section with 4 seasonal ingredients: pumpkin, pear, cranberries and chestnuts in autumn; clementine, parsnip, kale and pomegranate in winter; asparagus, peas, rhubarb and radish in spring; watermelon, zucchini, cherries and apricot in summer. There are seasonal classics to find too (Pumpkin Soup, Roasted Parsnips, Cherry Pie…). The Recipe Book hints which season a missing classic needs.
+* **Seasons follow your calendar.** The view from the window changes (spring blossom, summer butterflies, autumn leaves, winter snow) and the pantry gets an **In season** section with 6 seasonal ingredients: pumpkin, pear, cranberries, chestnuts, figs and sweet potato in autumn; clementine, parsnip, kale, pomegranate, Brussels sprouts and leek in winter; asparagus, peas, rhubarb, radish, spring onion and elderflower in spring; watermelon, zucchini, cherries, apricot, raspberries and plums in summer. There are seasonal classics to find too (Pumpkin Soup, Roasted Parsnips, Cherry Pie…). The Recipe Book hints which season a missing classic needs.
 * **Cooking animations:** food drops into the pot and bubbles, the pan sizzles and sparks, the oven glows, the blender whirls, the freezer frosts. Hand tools do their job over the food (the knife chops, the whisk whirls), and hot food steams.
-* **♥ → Weather & light** has the switches:
+* **⚙ Settings → Weather & light** has the switches:
   * **Rain outside:** a grey sky, raindrops on the window and a soft patter
   * **Lighting effects** (on at first): sunlight slants in through the window and moves with the real time of day; in the evening the room dims and a warm lamp glows (from your hanging lamp, if you bought one)
   * **Low Power mode:** stops the lighting, moving decorations and Mochi's wandering, to save battery on a laptop
@@ -66,6 +66,17 @@ Progress is saved separately for each way of playing (and each website), so the 
 * **104 ingredients**, including shrimp, beef, sausage, ham, tofu, lime, mango, pineapple, cucumber, lettuce, eggplant, cabbage, lentils, chickpeas, cream cheese, mozzarella, maple syrup, miso, a **Garnishes** section, and 6 seasonal ingredients for each season.
 * **472 classic dishes** to discover, from all over the world: Ramen, Pad Thai, Paella, Tiramisu, Cinnamon Rolls, Croque Monsieur, Pavlova, Bibimbap, Chana Masala, Churros, Macarons…
 * **Recipe sketches:** in the Recipe Book → Classics, every dish you haven't found yet is shown as a **pencil sketch**. Stuck? Press **💡 Hint** to learn which tool finishes it, and again to see which ingredients it uses. Filters show **All**, **To find** or **Found**.
+
+### 🧸 Comfort & polish
+* **A first lesson:** the very first time you play, a friendly speech bubble walks you through baking bread and serving it to Madame Purrline. Each step moves on by itself as soon as you've done it (or press **Next** or **Skip the lesson**). The AI offer waits until the lesson is over.
+* **⚙ Settings** (top right):
+  * **Text size:** Small, Normal, Large or Extra large
+  * **Less motion:** calms wobbles, sparkles and animations (it also switches on by itself if your Mac is set to *Reduce motion*)
+  * **Extra symbols:** little badges for things shown by colour (♨ hot, ❄ frozen, ✕ burnt, ! raw), dashed outlines for what's selected, and "!" on the recipe card. Helpful for colour-blind players
+  * **Weather & light** (rain, lighting, Low Power, south of the equator), **Music & sound**, **Language**
+  * **Show me how to play again** replays the lesson
+  * **Your kitchen:** **Download a backup** (a small file in your Downloads folder with all your dishes, classics, hearts, decorations, friends and AI texts), **Load a backup** (on this or another computer), and **Start over** (asks first)
+* **📮 Postcards:** after Madame Purrline's review, or on any dish in the Recipe Book (tap it to open it), press **Postcard** to save a picture postcard of your dish with its stars, her review, the date and a stamp. Send it to someone!
 
 ## ✨ The Kitchen Helper AI (optional)
 
@@ -111,6 +122,9 @@ Kitchenria/
 │   │   ├── season.js          ←   which season it is
 │   │   ├── recipes.js         ←   reads the little recipe notes of classic dishes (for sketches & hints)
 │   │   ├── atmosphere.js      ←   rain, lighting effects, Low Power mode and the Weather & light switches
+│   │   ├── settings.js        ←   the ⚙ Settings screen: comfort options, language, backups, Start over
+│   │   ├── tutorial.js        ←   the first lesson (bake bread and serve it)
+│   │   ├── postcard.js        ←   draws dish postcards
 │   │   ├── ai.js              ←   the optional Kitchen Helper AI (runs the model, checks and saves its answers)
 │   │   ├── ai-ui.js           ←   the AI panel, its button and the one-time offer
 │   │   ├── music.js           ←   the music "studio": instruments, echo, playlist and crossfades
@@ -166,6 +180,8 @@ There is no list of every recipe. The **food engine** (`game/js/engine.js`) look
 
 **Hand tools, appliances and pantry sections** are in `game/data/kitchen.json`. **All text** (including the dish name patterns like `"{x} Soup"` and Madame Purrline's phrases) is in `game/lang/en.json`.
 
+**Another language**: copy `game/lang/en.json` to e.g. `game/lang/pt.json`, translate the texts on the right of each `:` (keep the `{x}`-style blanks), then add it to the `LANGUAGES` list at the top of `game/js/settings.js` (`{ code: 'pt', name: 'Português' }`). It then appears in ⚙ Settings → Language. Ingredient names live in `game/data/ingredients.json`.
+
 Every line ends with a comma **except the last one** in a list. If you make a typo, the game doesn't break: it skips that line and reports it in the browser's console. To see changes in the one-file `index.html`, it needs rebuilding (`node dev/build-standalone.mjs`). I rebuild it at every stage, and **Start Kitchenria.command** always shows your edits straight away.
 
 ## 🎨 Replacing the art with your own pictures
@@ -201,7 +217,8 @@ That's it. The picture replaces the doodle everywhere. Delete the `image` line t
 | **3. Kitchen helper AI** | Optional Qwen3.5 4B / 2B (or Chrome's built-in AI) on the player's own device, writing creative names, descriptions and critic reviews. Asks first, shows download size and progress, can be deleted, answers checked and saved forever, works offline | ✅ built (needs testing on a real Mac) |
 | **4. Friends & decorating** | 8 animal friends with wishes and presents, hearts, the Decorate shop with 4 themes and 6 kinds of decoration, the daily recipe card, the critic's weekly favourite flavour | ✅ done |
 | **5. Kitchen life** | Mochi the cat, seasons with a seasonal pantry and classics, rain, lighting effects (real-time sunlight, evening lamp glow, steam, shadows), Low Power mode, cooking animations, ~~music~~ (done early) | ✅ done |
-| **6. Full game & app** | ~~Title screen~~ (done early), settings, pause, credits, save export/import/reset, accessibility options, installable app that works fully offline, final testing | |
+| **6. Comfort & polish** | ~~Title screen~~ (done early), the first lesson, ⚙ Settings (text size, less motion, extra symbols for colour-blind players, language, weather & light), backups (download / load) and Start over, dish postcards | ✅ done |
+| **7. Install as an app** | Installable app that works fully offline, final testing on a real Mac | later |
 
 ## Credits & licences
 

@@ -7,12 +7,12 @@
 // What it does:
 //   * puts css/main.css inside a <style> tag, with the font file embedded
 //   * joins all js/*.js modules into one script (each keeps its own private scope)
-//   * embeds data/*.json and lang/en.json, which the game reads through js/load.js
+//   * embeds data/*.json and every lang/*.json, which the game reads through js/load.js
 //   * embeds any custom pictures from art/ that items.json points to
 //   * embeds the WebLLM library (vendor/web-llm) as plain text for the optional AI helper
 // The files in game/ stay the "source"; never edit the built index.html by hand.
 
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, extname } from 'node:path';
 
@@ -71,8 +71,8 @@ const packed = {
   'data/kitchen.json': kitchen,
   'data/signatures.json': JSON.parse(read('data/signatures.json')),
   'data/cozy.json': JSON.parse(read('data/cozy.json')),
-  'lang/en.json': JSON.parse(read('lang/en.json')),
 };
+for (const f of readdirSync(join(GAME, 'lang')).filter((f) => f.endsWith('.json'))) packed[`lang/${f}`] = JSON.parse(read(`lang/${f}`));
 const packedJs = `window.KITCHENRIA_PACKED = ${JSON.stringify(packed)};`.replace(/<\/script/gi, '<\\/script').replace(/<!--/g, '<\\!--');
 
 // ---------- CSS ----------
