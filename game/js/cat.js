@@ -8,7 +8,7 @@ import { getItem } from './data.js';
 import { addHearts } from './cozy.js';
 import { t } from './i18n.js';
 import { play } from './audio.js';
-import { esc, toast, bounce } from './effects.js';
+import { esc, toast, bounce, heartFx, centerOf } from './effects.js';
 
 const INK = '#4a3426';
 const FUR = '#f0a35a', FUR2 = '#d9823a', CREAM = '#fff1dc', PINK = '#f28b8b';
@@ -148,6 +148,7 @@ function pet() {
   cat.pets = (cat.pets || 0) + 1;
   if (cat.petDay !== today()) {
     cat.petDay = today();
+    heartFx.from = centerOf(el);
     addHearts(1);
     toast({ kind: 'soft', body: esc(t('cat.petHeart')), ms: 2600 });
   } else if (cat.pets % 5 === 0) toast({ kind: 'soft', body: esc(t('cat.purr')), ms: 1800 });
@@ -182,6 +183,7 @@ export function give(ids) {
   floatHearts(6);
   if (cat.treatDay !== today()) {
     cat.treatDay = today();
+    heartFx.from = centerOf(el);
     addHearts(2);
     toast({ kind: 'sig', title: t('cat.treatTitle'), body: esc(t('cat.treat', { food: item.name })), ms: 3600 });
   } else toast({ kind: 'soft', body: esc(t('cat.treatAgain', { food: item.name })), ms: 2800 });

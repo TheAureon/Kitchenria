@@ -4,7 +4,7 @@
 import { renderArt } from './doodle.js';
 import { t } from './i18n.js';
 import { play } from './audio.js';
-import { esc, sparkleBurst } from './effects.js';
+import { esc, sparkleBurst, countTo, confetti, shake, calm, centerOf, floatText } from './effects.js';
 
 /** Madame Purrline, drawn in code. Her face changes with the stars. */
 export function criticFace(stars = 3) {
@@ -52,7 +52,7 @@ export function showReview(r, pending = null, { onPostcard } = {}) {
           ${r.firstTime ? `<span class="pill pill-new">${esc(t('review.new'))}</span>` : ''}
           ${dish.sig || r.isNewSig ? `<span class="pill pill-sig">${esc(t('shelf.filter.signature'))}</span>` : ''}</h2>
         <p class="review-desc">${esc(dish.desc)}</p>
-        <div class="review-stars" role="img" aria-label="${esc(t('review.stars', { s: score.stars.toFixed(1) }))}">${stars}<span class="review-score">${score.stars.toFixed(1)}</span></div>
+        <div class="review-stars" role="img" aria-label="${esc(t('review.stars', { s: score.stars.toFixed(1) }))}">${stars}<span class="review-score">${calm() ? score.stars.toFixed(1) : '0.0'}</span></div>
         <div class="review-critic">
           ${criticFace(score.stars)}
           <blockquote>${pending ? `<span class="review-text tasting" aria-live="polite">${esc(t('review.tasting'))}</span>` : `<span class="review-text">“${esc(score.review)}”</span>`}<cite>${esc(t('review.critic'))} · ${esc(t('review.criticRole'))}</cite></blockquote>
@@ -82,15 +82,35 @@ export function showReview(r, pending = null, { onPostcard } = {}) {
         }
       });
     }
-    // stars light up one after another
+    // stars light up one after another, each a note higher, while the score counts up
     const full = Math.ceil(score.stars);
-    for (let i = 0; i < full; i++) setTimeout(() => play('star'), 450 + i * 220);
+    const card = dlg.querySelector('.review-card');
+    const scoreEl = dlg.querySelector('.review-score');
+    scoreEl.dataset.shown = calm() ? score.stars : 0;
+    setTimeout(() => countTo(scoreEl, score.stars, Math.max(200, full * 220), (v) => v.toFixed(1)), 450);
+    for (let i = 0; i < full; i++) {
+      setTimeout(() => {
+        play('star', { pitch: Math.pow(2, (i * 2) / 12) });
+        if (calm()) return;
+        const st = dlg.querySelectorAll('.star')[i];
+        if (st) { const [x, y] = centerOf(st); sparkleBurst(x, y, 5); }
+        card.animate([{ scale: '1' }, { scale: '1.018' }, { scale: '1' }], { duration: 140, easing: 'ease-out' });
+      }, 450 + i * 220 + 120);
+    }
     setTimeout(() => {
-      if (score.stars >= 4) {
+      scoreEl.classList.add('landed');
+      if (score.stars >= 4.8) { // a (nearly) perfect dish: the whole kitchen celebrates
+        play('fanfare');
+        confetti(70);
+        shake(card, 5, 380);
+        const [x, y] = centerOf(dlg.querySelector('.review-portrait'));
+        sparkleBurst(x, y, 30);
+        floatText(x, y - 60, t('juice.perfect'), 'flow');
+      } else if (score.stars >= 4) {
         play('discover');
         const rect = dlg.querySelector('.review-portrait').getBoundingClientRect();
         sparkleBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 22);
       } else if (score.stars < 2) play('nope');
-    }, 450 + full * 220);
+    }, 450 + full * 220 + 120);
   });
 }

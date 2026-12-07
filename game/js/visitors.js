@@ -9,7 +9,7 @@ import { tick, newVisit, fits, visitHappy, dailyEvent } from './cozy.js';
 import { animalFace } from './animals.js';
 import { t } from './i18n.js';
 import { play } from './audio.js';
-import { esc, toast, bounce } from './effects.js';
+import { esc, toast, bounce, heartFx, centerOf } from './effects.js';
 
 let el;
 let hooks = {};
@@ -118,6 +118,7 @@ export function give(ids) {
   }
   // a happy friend!
   const name = nameOf(v.id);
+  heartFx.from = centerOf(el); // their hearts fly up from the window
   const res = visitHappy(item);
   clearTimeout(sayTimer);
   state.visitor = v; // keep them on screen for their thank-you

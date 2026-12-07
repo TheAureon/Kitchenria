@@ -146,6 +146,8 @@ async function startGame(page, { lesson = false } = {}) {
   await mouseDrag(page, await center(page, tile('tomato')), [600, 560]);
   await mouseDrag(page, await center(page, tool('knife')), await chipAt(page, 'Tomato'));
   check(await chip(page, 'Chopped Tomato').count() === 1, 'knife on tomato → Chopped Tomato');
+  check(await page.locator('#fx-layer .crumb-bit').count() > 0, 'juice: bits of tomato hop out when it is chopped');
+  check(/Nice!/.test(await page.locator('#fx-layer .float-text').allTextContents().then((x) => x.join(' '))), 'juice: three good steps in a row cheer "Nice!"');
 
   // appliances cook straight away
   await mouseDrag(page, await chipAt(page, 'Chopped Tomato'), await center(page, appliance('pot')));
@@ -299,7 +301,7 @@ async function startGame(page, { lesson = false } = {}) {
   await vp.waitForSelector('body.ready'); await startGame(vp);
   await vp.waitForSelector('#visitor:not([hidden])', { timeout: 6000 });
   check(/Hazel the Hedgehog/.test(await vp.textContent('.visitor-bubble')) && /warm/.test(await vp.textContent('.visitor-bubble')), 'a friend knocks at the window and wishes for something warm');
-  check(await vp.textContent('#hearts-count') === '0', 'a new player has 0 hearts');
+  check(await vp.getAttribute('#hearts-count', 'data-hearts') === '0', 'a new player has 0 hearts');
   await vp.waitForSelector('.ai-offer', { timeout: 5000 }).then(() => vp.click('.ai-offer [data-a="no"]')).catch(() => {}); // the AI offer pops up a moment after starting
   await mouseDrag(vp, await center(vp, tile('egg')), [500, 560]);
   await mouseDrag(vp, await chipAt(vp, 'Egg'), await center(vp, '.visitor-btn'));
@@ -309,7 +311,7 @@ async function startGame(page, { lesson = false } = {}) {
   await mouseDrag(vp, await chipAt(vp, 'Fried Egg'), await center(vp, '.visitor-btn'));
   await vp.waitForTimeout(400);
   check(/Thank you/.test(await vp.textContent('.visitor-bubble')), 'a fried egg makes the friend happy');
-  check(/\+4 ♥/.test(await vp.textContent('#toasts')) && +(await vp.textContent('#hearts-count')) >= 4, 'they leave 4 hearts');
+  check(/\+4 ♥/.test(await vp.textContent('#toasts')) && +(await vp.getAttribute('#hearts-count', 'data-hearts')) >= 4, 'they leave 4 hearts');
   check(await chip(vp, 'Fried Egg').count() === 0, 'the dish was given away');
   await vp.waitForTimeout(4200);
   check(await vp.locator('#visitor').isHidden(), 'then they wave goodbye');
@@ -330,15 +332,15 @@ async function startGame(page, { lesson = false } = {}) {
   await vp.click('#btn-hearts');
   await vp.click('#decorate [data-tab="themes"]');
   await vp.click('#decorate [data-buy="seaside"]');
-  check(await vp.textContent('#hearts-count') === '10', 'buying the Seaside Café theme costs 20 hearts');
+  check(await vp.getAttribute('#hearts-count', 'data-hearts') === '10', 'buying the Seaside Café theme costs 20 hearts');
   check(await vp.evaluate(() => document.body.classList.contains('th-seaside') && document.body.classList.contains('wp-tiles')), 'the kitchen turns into the Seaside Café');
   check(await vp.locator('#window-slot .waves').count() === 1, 'the window now looks out on the sea');
   await vp.click('#decorate [data-tab="hang"]');
   await vp.click('#decorate [data-buy="lantern"]');
-  check(await vp.locator('#decor-hang svg').count() === 1 && await vp.textContent('#hearts-count') === '2', 'a paper lantern hangs on the wall');
+  check(await vp.locator('#decor-hang svg').count() === 1 && await vp.getAttribute('#hearts-count', 'data-hearts') === '2', 'a paper lantern hangs on the wall');
   await vp.click('#decorate [data-tab="sill"]');
   await vp.click('#decorate [data-buy="teapot"]', { force: true }); // greyed out, but tap it anyway
-  check(await vp.textContent('#hearts-count') === '2' && await vp.locator('#decor-sill svg').count() === 0, 'you can\'t buy what you can\'t afford');
+  check(await vp.getAttribute('#hearts-count', 'data-hearts') === '2' && await vp.locator('#decor-sill svg').count() === 0, 'you can\'t buy what you can\'t afford');
   await vp.keyboard.press('Escape');
   await vp.screenshot({ path: SHOTS + 'decorated.png' });
   await vp.waitForTimeout(500);
@@ -368,18 +370,18 @@ async function startGame(page, { lesson = false } = {}) {
   check(await lp.locator('.tool-show.act-chop').count() === 1, 'the knife does a little chop over the food');
   // Mochi
   check(await lp.locator('#cat').count() === 1, 'Mochi the cat lives in the kitchen');
-  const h0 = +(await lp.textContent('#hearts-count'));
+  const h0 = +(await lp.getAttribute('#hearts-count', 'data-hearts'));
   await lp.evaluate(() => document.getElementById('cat').click());
-  check(await lp.getAttribute('#cat', 'data-pose') === 'happy' && +(await lp.textContent('#hearts-count')) === h0 + 1, 'petting Mochi makes her purr (+1 heart, once a day)');
+  check(await lp.getAttribute('#cat', 'data-pose') === 'happy' && +(await lp.getAttribute('#hearts-count', 'data-hearts')) === h0 + 1, 'petting Mochi makes her purr (+1 heart, once a day)');
   await lp.evaluate(() => document.getElementById('cat').click());
-  check(+(await lp.textContent('#hearts-count')) === h0 + 1, 'petting again is lovely, but no extra heart today');
+  check(+(await lp.getAttribute('#hearts-count', 'data-hearts')) === h0 + 1, 'petting again is lovely, but no extra heart today');
   await lp.click(tile('chocolate')); await lp.locator('#table .chip').last().click({ force: true });
   await lp.evaluate(() => document.getElementById('cat').click());
-  check(await chip(lp, 'Chocolate').count() === 1 && +(await lp.textContent('#hearts-count')) === h0 + 1, 'Mochi refuses chocolate (not good for cats)');
+  check(await chip(lp, 'Chocolate').count() === 1 && +(await lp.getAttribute('#hearts-count', 'data-hearts')) === h0 + 1, 'Mochi refuses chocolate (not good for cats)');
   await lp.keyboard.press('Escape');
   await lp.click(tile('milk')); await lp.locator('#table .chip').last().click({ force: true });
   await lp.evaluate(() => document.getElementById('cat').click());
-  check(await chip(lp, 'Milk').count() === 0 && +(await lp.textContent('#hearts-count')) === h0 + 3, 'a saucer of milk: Mochi is thrilled (+2 hearts)');
+  check(await chip(lp, 'Milk').count() === 0 && +(await lp.getAttribute('#hearts-count', 'data-hearts')) === h0 + 3, 'a saucer of milk: Mochi is thrilled (+2 hearts)');
   // weather & light
   await lp.click('#btn-settings'); await lp.waitForSelector('#settings[open]');
   check(/winter/.test(await lp.textContent('.season-now')), 'Settings → Weather & light says which season it is');
