@@ -9,7 +9,10 @@
     "decor    : decorations. slot = where it goes (wallpaper, counter, hang, sill, frame, lights). price in hearts;",
     "           0 = yours from the start. 'giftFrom' = only a friend can give it.",
     "themes   : whole kitchen looks: a window view plus a matching wallpaper and counter.",
-    "daily    : the kinds of daily recipe cards (one is picked for each real-life day)."
+    "daily    : the kinds of daily recipe cards (one is picked for each real-life day).",
+    "progress : chef levels (points needed = xpBase + level × xpStep; points per kind of moment in 'xp'),",
+    "           heart presents for classics milestones, the 7-stamp card (one stamp per day you serve a dish)",
+    "           and the mystery dish of the day."
   ],
   "visitors": [
     { "id": "hedgehog", "wishes": ["warm", "baked", "with:mushroom", "with:apple", "crunchy"],        "gift": "mushroom_lamp" },
@@ -21,6 +24,14 @@
     { "id": "duck",     "wishes": ["baked", "breakfast", "crunchy", "warm", "with:potato"],           "gift": "rubber_duck" },
     { "id": "bear",     "wishes": ["sweet", "with:honey", "breakfast", "warm", "with:banana"],        "gift": "honey_lantern" }
   ],
+  "progress": {
+    "xpBase": 20, "xpStep": 15, "levelGiftMax": 10,
+    "xp": { "cook": 1, "newFood": 2, "classic": 10, "perStar": 3, "firstServe": 3, "newBest": 5, "visitor": 6, "daily": 10 },
+    "classicMilestones": [5, 10, 25, 50, 75, 100, 150, 200, 250, 300, 350, 400, 450],
+    "milestoneGift": 10, "allClassicsGift": 50,
+    "stampsPerCard": 7, "stampCardGift": 15,
+    "mysteryGift": 8
+  },
   "hearts": { "visitor": 4, "classicBonus": 1, "favouriteBonus": 2, "daily": 5, "giftAfterVisits": 3 },
   "firstVisitSeconds": 45,
   "visitEverySeconds": [150, 270],

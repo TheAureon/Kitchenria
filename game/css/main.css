@@ -1048,3 +1048,30 @@ dialog.book-dialog { width: min(760px, 96vw); max-width: 96vw; }
 .big-btn:not(:disabled):active, .serve-btn:not(:disabled):active, .plain-btn:active, .hint-btn:active { scale: .93; }
 .serve-btn:not(:disabled):hover, .big-btn:not(:disabled):hover { scale: 1.04; }
 .reduce-motion .big-btn, .reduce-motion .serve-btn, .reduce-motion .plain-btn { transition: none; scale: none !important; }
+
+/* ---------- 11. coming back: chef badge, mystery dish, stamp card, personal bests ---------- */
+.chef-bar { display: inline-flex; align-items: center; gap: 6px; margin-left: 10px; padding: 3px 10px 3px 4px; background: #fff8e6; border: 2px solid var(--ink); border-radius: 99px; box-shadow: 0 2px 0 var(--ink-soft); font-size: .8rem; font-weight: 600; white-space: nowrap; }
+.chef-bar:hover { background: #fff1c9; }
+.chef-lv { padding: 0 7px; background: var(--gold); border: 1.5px solid var(--ink); border-radius: 99px; font-weight: 700; }
+.chef-xp { position: relative; width: 56px; height: 8px; background: #efe3cf; border: 1.5px solid var(--ink); border-radius: 99px; overflow: hidden; }
+.chef-xp i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--green); transition: width .6s cubic-bezier(.3, 1.4, .5, 1); }
+.chef-classics { opacity: .85; }
+.chef-bar.chef-gulp, .daily-btn.chef-gulp { animation: heart-gulp .3s cubic-bezier(.3, 1.8, .5, 1); }
+.book-summary + .chef-bar { margin-left: 10px; }
+.pill-best { background: var(--green); color: #fff; rotate: -3deg; }
+
+.mystery, .stamp-card { margin-top: 10px !important; padding-top: 8px; border-top: 2px dashed rgba(74, 52, 38, .3); }
+.mystery-row { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+.mystery-art { width: 52px; height: 52px; flex: none; }
+.mystery-art svg, .mystery-art .doodle { width: 100%; height: 100%; }
+.mystery-art.sketch { filter: grayscale(1) sepia(.35) contrast(.7) brightness(1.15); opacity: .6; }
+.mystery-name { display: block; letter-spacing: .06em; }
+.mystery-tip, .stamp-tip { display: block; font-size: .78rem; color: #b8433a; }
+.mystery.found .mystery-tip, .stamp-tip { color: inherit; opacity: .75; }
+.stamps { display: flex; gap: 5px; margin: 6px 0 4px; }
+.stamp { display: grid; place-items: center; width: 26px; height: 26px; border: 2px dashed rgba(74, 52, 38, .45); border-radius: 50%; font-size: .9rem; color: #e8584c; }
+.stamp.on { border-style: solid; border-color: var(--ink); background: #ffe1dc; rotate: -8deg; }
+.stamp.gift:not(.on) { font-size: .8rem; }
+
+@media (max-width: 760px) { .chef-xp { width: 36px; } .chef-classics { display: none; } }
+@media (max-width: 520px) { .chef-bar { margin-left: auto; } .chef-xp { display: none; } }
