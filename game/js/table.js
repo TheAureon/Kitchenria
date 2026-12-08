@@ -13,7 +13,7 @@ import { state, save } from './state.js';
 import { renderArt, renderArtRaw } from './doodle.js';
 import { play } from './audio.js';
 import { t } from './i18n.js';
-import { toast, bounce, esc } from './effects.js';
+import { toast, bounce, esc, landPuff, crumbs, calm } from './effects.js';
 import { shelfRect } from './shelf.js';
 
 let CHIP = 96;            // chip size in px (read from --chip in the CSS)
@@ -139,6 +139,12 @@ function removeChip(el, anim = true) {
 
 function updateHint() { hintEl.hidden = chips.size > 0; }
 
+/** A soft puff of flour-dust under food as it lands on the counter. */
+function landed(el, n = 5) {
+  const r = el.getBoundingClientRect();
+  landPuff(r.left + r.width / 2, r.top + r.height * 0.78, n);
+}
+
 /** Saves the counter layout as fractions so it survives window resizing. */
 function persist() {
   const w = tableEl.clientWidth || 1, h = tableEl.clientHeight || 1;
@@ -172,6 +178,7 @@ export function placeFromShelf(id) {
   const [x, y] = freeSpot();
   const el = addChip([id], x, y, 'pop');
   play('drop');
+  landed(el, 4);
   persist();
   return el;
 }
@@ -241,7 +248,10 @@ function stackOnto(target, ids) {
   const { _x: x, _y: y } = target;
   removeChip(target, false);
   const el = addChip(merged, x, y, 'squash');
-  play('drop');
+  play('plop', { pitch: 1 + (merged.length - 2) * 0.08 }); // each layer lands a little higher
+  landed(el, 4);
+  const r = el.getBoundingClientRect();
+  crumbs(r.left + r.width / 2, r.top + r.height * 0.4, ids.map((id) => getItem(id)?.color).filter(Boolean), 5, { spread: 0.7, up: 0.7 });
   persist();
   return el;
 }
@@ -432,6 +442,7 @@ function makeGhost(ids) {
   g.tabIndex = -1;
   g.setAttribute('aria-hidden', 'true');
   layerEl.appendChild(g);
+  if (!calm()) g.querySelector('.chip-art')?.animate([{ scale: '.85' }, { scale: '1.15', offset: 0.5 }, { scale: '1' }], { duration: 220, easing: 'ease-out' });
   return g;
 }
 
@@ -446,6 +457,14 @@ function startDrag() {
 function moveGhost(cx, cy) {
   drag.ghost.style.left = `${cx - drag.offX}px`;
   drag.ghost.style.top = `${cy - drag.offY}px`;
+  // the held thing leans into the way it's moving, like it has a bit of weight
+  if (drag.lastX != null && !calm()) {
+    const lean = Math.max(-18, Math.min(18, (cx - drag.lastX) * 1.4));
+    drag.tilt = (drag.tilt || 0) * 0.7 + lean * 0.3;
+    const base = drag.kind === 'tool' ? -20 : -4;
+    drag.ghost.style.rotate = `${(base + drag.tilt).toFixed(1)}deg`;
+  }
+  drag.lastX = cx;
 }
 
 function toTable(cx, cy) {
@@ -544,6 +563,7 @@ function onUp(e) {
   place(el, x, y);
   bounce(el, 'squash');
   play('drop');
+  landed(el);
   persist();
 }
 

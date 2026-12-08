@@ -1029,3 +1029,22 @@ dialog.book-dialog { width: min(760px, 96vw); max-width: 96vw; }
 .dish-wrap { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
 .dish-wrap .postcard-btn { display: none; align-self: center; font-size: .8rem; padding: 3px 12px; }
 .dish-wrap:has(.dish-card[aria-expanded="true"]) .postcard-btn { display: inline-block; }
+
+/* ---------- 10. juice: crumbs, puffs, flying hearts, confetti, springy buttons ---------- */
+.crumb-bit { position: fixed; z-index: 96; border-radius: 40% 55% 45% 60%; border: 1.2px solid var(--ink); translate: -50% -50%; pointer-events: none; }
+.puff-bit { position: fixed; z-index: 96; width: 16px; height: 16px; border-radius: 50%; background: rgba(255, 250, 240, .95); border: 1.5px solid rgba(74, 52, 38, .35); pointer-events: none; }
+.fly-heart { position: fixed; z-index: 130; color: #e8584c; font-size: 1.35rem; line-height: 1; pointer-events: none; text-shadow: 0 1px 0 #fff, 0 0 6px rgba(255, 255, 255, .8); }
+.confetti-bit { position: fixed; z-index: 130; width: 9px; height: 13px; border-radius: 2px; pointer-events: none; }
+.float-text { position: fixed; z-index: 120; pointer-events: none; white-space: nowrap; font-weight: 650; font-size: 1.05rem; color: var(--ink);
+  background: #fff8e6; border: 2px solid var(--ink); border-radius: 99px; padding: 2px 12px; box-shadow: 0 3px 0 var(--ink-soft); }
+.float-text.flow { background: var(--sun, #ffd45e); }
+#btn-hearts.heart-gulp { animation: heart-gulp .28s cubic-bezier(.3, 1.8, .5, 1); }
+@keyframes heart-gulp { 0% { scale: 1; } 40% { scale: 1.22; } 100% { scale: 1; } }
+.review-score { display: inline-block; min-width: 2.4ch; font-variant-numeric: tabular-nums; }
+.review-score.landed { animation: pop .45s cubic-bezier(.3, 1.6, .5, 1); }
+
+/* buttons squish a little when pressed, so every tap feels answered */
+.big-btn, .serve-btn, .plain-btn, .hint-btn, .tile { transition: scale .12s ease, transform .12s ease; }
+.big-btn:not(:disabled):active, .serve-btn:not(:disabled):active, .plain-btn:active, .hint-btn:active { scale: .93; }
+.serve-btn:not(:disabled):hover, .big-btn:not(:disabled):hover { scale: 1.04; }
+.reduce-motion .big-btn, .reduce-motion .serve-btn, .reduce-motion .plain-btn { transition: none; scale: none !important; }

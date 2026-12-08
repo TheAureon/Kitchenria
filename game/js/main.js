@@ -18,7 +18,7 @@ import { openBook, bookSummary } from './book.js';
 import { renderArt } from './doodle.js';
 import { play } from './audio.js';
 import { initSound } from './sound-ui.js';
-import { sparkleBurst, toast, bounce, esc } from './effects.js';
+import { sparkleBurst, toast, bounce, esc, impact, crumbs, floatText, shake, centerOf } from './effects.js';
 import { dailyEvent, weeklyFavourite } from './cozy.js';
 import { initVisitors, visitorAt, give as giveToVisitor } from './visitors.js';
 import { initDecor } from './decorate.js';
@@ -143,14 +143,43 @@ function askAIName(res) {
   return true;
 }
 
+// A run of good cooking steps close together climbs up the scale, and now and then
+// the kitchen cheers you on. There is no timer: the run just quietly starts again.
+let flowN = 0, flowAt = 0;
+const FLOW_WORDS = { 3: 'juice.flow3', 5: 'juice.flow5', 8: 'juice.flow8', 12: 'juice.flow12' };
+const FLOW_GAP = 9000; // ms between steps that still counts as "in the flow"
+
+/** Every finished step lands with a flash, a hop of crumbs in the food's own colours and a rising pop. */
+function juice(res, el) {
+  const it = res.item;
+  const [cx, cy] = centerOf(el);
+  impact(el);
+  const colors = [it.color, ...(res.inputs || []).map((i) => i.color)].filter(Boolean);
+  if (it.burnt) {
+    flowN = 0;
+    crumbs(cx, cy - 8, ['#5b4a42', '#3c3330', '#8a7d74'], 7, { spread: 0.6 });
+    return;
+  }
+  crumbs(cx, cy - 8, colors.length ? colors : ['#e8c28a'], 10);
+  const now = performance.now();
+  flowN = now - flowAt < FLOW_GAP ? flowN + 1 : 1;
+  flowAt = now;
+  const step = Math.min(flowN - 1, 9);
+  setTimeout(() => play('pop', { pitch: Math.pow(2, (step * 2) / 12) }), 80); // up a whole tone each time
+  if (FLOW_WORDS[flowN]) setTimeout(() => floatText(cx, cy - 46, t(FLOW_WORDS[flowN]), 'flow'), 140);
+}
+
 /** A little sparkle the first time you make something this visit; a big one for classic dishes. */
 function celebrate(res, el) {
   if (!res || !el) return;
+  juice(res, el);
   const aiNaming = askAIName(res);
   if (res.isNewSig) {
     setTimeout(() => {
       const r = el.getBoundingClientRect();
       sparkleBurst(r.left + r.width / 2, r.top + r.height / 2.6, 24);
+      crumbs(r.left + r.width / 2, r.top + r.height / 3, ['#ffd45e', '#ff9fb2', '#fff3c4'], 16, { up: 1.4 });
+      shake(document.getElementById('table'), 3);
       play('discover');
     }, 160);
     toast({ kind: 'sig', art: renderArt(res.item), title: `${t('toast.newSig')} ${esc(res.item.name)}`, body: esc(res.item.desc), ms: 4200 });

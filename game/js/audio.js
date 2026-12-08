@@ -7,6 +7,7 @@ let master = null;  // sound effects volume
 let musicBus = null; // music volume (music.js plays into this)
 let muted = false;
 let sfxVolume = 0.8, musicVolume = 0.5;
+let pitch = 1; // set for one play() call: lets a run of good moves climb up the scale
 
 /** Browsers only allow sound after the player touches the page, so we start lazily. */
 export function ensure() {
@@ -46,8 +47,8 @@ function tone({ f0, f1 = f0, dur = 0.15, type = 'sine', vol = 0.25, at = 0 }) {
   const t = c.currentTime + at;
   const o = c.createOscillator(), g = c.createGain();
   o.type = type;
-  o.frequency.setValueAtTime(f0, t);
-  o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  o.frequency.setValueAtTime(f0 * pitch, t);
+  o.frequency.exponentialRampToValueAtTime(f1 * pitch, t + dur);
   g.gain.setValueAtTime(0.0001, t);
   g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
@@ -97,9 +98,22 @@ const SOUNDS = {
   click:   () => tone({ f0: 880, f1: 700, dur: 0.05, vol: 0.08 }),
   knock:   () => { [0, 0.16, 0.42].forEach((at) => { tone({ f0: 190, f1: 120, dur: 0.07, type: 'triangle', vol: 0.3, at }); puff({ dur: 0.04, freq: 900, vol: 0.12, at }); }); },
   purr:    () => { for (let i = 0; i < 3; i++) { tone({ f0: 46, f1: 42, dur: 0.42, type: 'sawtooth', vol: 0.05, at: i * 0.5 }); puff({ dur: 0.4, freq: 220, vol: 0.05, at: i * 0.5 }); } },
+  // juice: tiny extra sounds for game feel
+  pop:     () => { tone({ f0: 420, f1: 980, dur: 0.08, vol: 0.14 }); tone({ f0: 1200, f1: 1500, dur: 0.06, vol: 0.05, at: 0.05 }); },
+  plop:    () => { tone({ f0: 180, f1: 110, dur: 0.1, type: 'triangle', vol: 0.18 }); puff({ dur: 0.06, freq: 400, vol: 0.06 }); },
+  tick:    () => tone({ f0: 1568, f1: 1760, dur: 0.06, type: 'triangle', vol: 0.08 }),
+  whoosh:  () => puff({ dur: 0.3, freq: 1800, vol: 0.07, q: 0.6 }),
+  fanfare: () => {
+    [523.25, 659.25, 783.99].forEach((f, i) => tone({ f0: f, dur: 0.18, type: 'triangle', vol: 0.15, at: i * 0.1 }));
+    [1046.5, 1318.5, 1568].forEach((f) => tone({ f0: f, dur: 0.9, type: 'triangle', vol: 0.09, at: 0.32 }));
+    tone({ f0: 2093, dur: 0.7, vol: 0.04, at: 0.34 });
+  },
   coin:    () => { tone({ f0: 988, dur: 0.08, type: 'triangle', vol: 0.12 }); tone({ f0: 1319, dur: 0.25, type: 'triangle', vol: 0.12, at: 0.07 }); },
 };
 
-export function play(name) {
+/** Plays a sound. opts.pitch (e.g. 1.12) raises it: rising notes for a run of good moves. */
+export function play(name, opts) {
+  pitch = opts?.pitch || 1;
   try { SOUNDS[name]?.(); } catch (e) { /* sound is never important enough to crash */ }
+  pitch = 1;
 }

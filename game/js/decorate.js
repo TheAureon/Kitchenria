@@ -8,7 +8,7 @@ import { hearts, spendHearts, onCozyChange } from './cozy.js';
 import { windowSvg, decorSvg } from './decor-art.js';
 import { t } from './i18n.js';
 import { play } from './audio.js';
-import { esc, toast } from './effects.js';
+import { esc, toast, bounce, flyHearts, countTo, heartFx, calm } from './effects.js';
 import { currentSeason } from './season.js';
 
 const SLOTS = ['wallpaper', 'counter', 'hang', 'sill', 'frame', 'lights'];
@@ -61,12 +61,29 @@ export function initDecor() {
   setInterval(() => { if (!document.hidden) applyDecor(); }, 60000); // clocks and the sky keep time
   const btn = document.getElementById('btn-hearts');
   btn.addEventListener('click', () => { play('click'); openDecorate(); });
+  const countEl = document.getElementById('hearts-count');
+  let shown = hearts();
+  countEl.textContent = shown;
+  countEl.dataset.shown = shown;
+  countEl.dataset.hearts = shown; // the true total at once (the number on screen ticks up as hearts arrive)
   const show = () => {
-    document.getElementById('hearts-count').textContent = hearts();
-    btn.setAttribute('aria-label', t('hearts.label', { n: hearts() }));
+    const n = hearts(), gain = n - shown;
+    shown = n;
+    countEl.dataset.hearts = n;
+    btn.setAttribute('aria-label', t('hearts.label', { n }));
+    const from = heartFx.from; heartFx.from = null;
+    if (gain > 0 && !calm()) {
+      // the hearts fly up to the counter, which ticks up as each one arrives
+      const [x, y] = from || [window.innerWidth / 2, window.innerHeight / 2];
+      const flying = Math.min(gain, 8);
+      flyHearts(x, y, gain, (i) => {
+        countTo(countEl, n - gain + Math.round(((i + 1) * gain) / flying), 120);
+        play('tick', { pitch: 1 + i * 0.07 });
+        bounce(btn, 'heart-gulp');
+      });
+    } else countTo(countEl, n, 400);
   };
   onCozyChange(show);
-  show();
 }
 
 // ---------- the shop ----------
