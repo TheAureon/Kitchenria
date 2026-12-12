@@ -50,14 +50,15 @@ export function showReview(r, pending = null, { onPostcard } = {}) {
         <div class="review-portrait">${renderArt(dish)}</div>
         <h2 class="review-dish" id="review-dish">${esc(dish.name)}
           ${r.firstTime ? `<span class="pill pill-new">${esc(t('review.new'))}</span>` : ''}
-          ${dish.sig || r.isNewSig ? `<span class="pill pill-sig">${esc(t('shelf.filter.signature'))}</span>` : ''}</h2>
+          ${dish.sig || r.isNewSig ? `<span class="pill pill-sig">${esc(t('shelf.filter.signature'))}</span>` : ''}
+          ${r.newBest ? `<span class="pill pill-best">${esc(t('review.newBest'))}</span>` : ''}</h2>
         <p class="review-desc">${esc(dish.desc)}</p>
         <div class="review-stars" role="img" aria-label="${esc(t('review.stars', { s: score.stars.toFixed(1) }))}">${stars}<span class="review-score">${calm() ? score.stars.toFixed(1) : '0.0'}</span></div>
         <div class="review-critic">
           ${criticFace(score.stars)}
           <blockquote>${pending ? `<span class="review-text tasting" aria-live="polite">${esc(t('review.tasting'))}</span>` : `<span class="review-text">“${esc(score.review)}”</span>`}<cite>${esc(t('review.critic'))} · ${esc(t('review.criticRole'))}</cite></blockquote>
         </div>
-        ${r.firstTime ? '' : `<p class="review-again">${esc(t('review.again'))}</p>`}
+        ${r.firstTime ? '' : `<p class="review-again">${esc(r.newBest ? t('review.beatBest', { was: r.prevBest.toFixed(1) }) : t('review.bestSoFar', { best: Math.max(r.prevBest ?? 0, score.stars).toFixed(1) }))}</p>`}
         <p class="review-points">${esc(t('review.saved'))}</p>
         <div class="review-btns">${onPostcard ? `<button type="button" class="plain-btn postcard-btn">📮 ${esc(t('postcard.make'))}</button>` : ''}
         <button class="big-btn" value="close" autofocus>${esc(t('review.keep'))}</button></div>

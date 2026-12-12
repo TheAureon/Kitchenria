@@ -52,10 +52,13 @@ export function serve(ids) {
   const isNewSig = noteSignature(dish.sig) || noteSignature(dish.mainSig);
   if (reviewed) score.review = reviewed.review;
   const rec = state.dishes[dish.id] || { dish, stars: score.stars, review: score.review, times: 0, first: Date.now() };
+  const prevBest = firstTime ? null : (rec.best ?? rec.stars);
+  const newBest = prevBest != null && score.stars > prevBest + 0.04; // beat your own best for this dish
+  rec.best = Math.max(prevBest ?? 0, score.stars);
   rec.times++; rec.last = Date.now();
   state.dishes[dish.id] = rec;
   save();
-  return { dish, score, firstTime, isNewSig, favFirst, aiDone: !!reviewed };
+  return { dish, score, firstTime, isNewSig, favFirst, aiDone: !!reviewed, newBest, prevBest };
 }
 
 /** Puts an AI-written name on something you made (and on everything on the counter that is it). */

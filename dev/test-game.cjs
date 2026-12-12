@@ -257,6 +257,12 @@ async function startGame(page, { lesson = false } = {}) {
   await page.click('#review .big-btn');
   await page.waitForTimeout(400);
   check(/1 dish /.test(await page.textContent('#book-summary')), `top bar shows the dish (${await page.textContent('#book-summary')})`);
+  check(/^Lv \d+$/.test(await page.textContent('#chef-bar .chef-lv')) && /📖 \d+\/\d+/.test(await page.textContent('#chef-bar')), `the chef badge shows a level and the classics found (${(await page.textContent('#chef-bar')).trim()})`);
+  check(await page.evaluate(() => JSON.parse(localStorage.getItem('kitchenria.save.v3') || '{}').chef?.level >= 2 || JSON.parse(localStorage.getItem('kitchenria.save.v3') || '{}').chef?.xp > 0), 'cooking and serving earn chef points');
+  await page.click('#btn-daily');
+  check(await page.locator('.daily-pop .stamp.on').count() === 1, 'serving a dish puts today\'s stamp on the stamp card');
+  check(await page.locator('.daily-pop .mystery .mystery-name').count() === 1, 'today\'s card shows a mystery dish to find');
+  await page.keyboard.press('Escape');
 
   // the recipe book keeps finished dishes only
   await page.click('#btn-book');

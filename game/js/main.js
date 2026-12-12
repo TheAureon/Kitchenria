@@ -28,6 +28,7 @@ import { initAtmosphere } from './atmosphere.js';
 import { initSettings } from './settings.js';
 import { startTutorial, wantsTutorial } from './tutorial.js';
 import { savePostcard } from './postcard.js';
+import { initChef, gain, classicFound, served, welcomeBack } from './chef.js';
 
 async function boot() {
   loadSave(); // first, so we know which language to load
@@ -43,7 +44,7 @@ async function boot() {
     useTool: (toolId, ids, op) => {
       play(HAND_SOUND[op] || TOOL_SOUND[toolId] || 'stir');
       const res = cookItems(op || toolById(toolId).op, ids);
-      if (res && !res.refused && dailyEvent({ type: 'cook', item: res.item, tool: toolId })) setTimeout(dailyDone, 600);
+      if (res && !res.refused && dailyEvent({ type: 'cook', item: res.item, tool: toolId })) setTimeout(onDaily, 600);
       return res;
     },
     visitorAt: (x, y) => visitorAt(x, y) || catAt(x, y),
@@ -68,7 +69,7 @@ async function boot() {
         toast({ kind: 'soft', body: esc(res.reason), ms: 3200 });
         return;
       }
-      if (dailyEvent({ type: 'cook', item: res.item, tool: applianceId })) setTimeout(dailyDone, 600);
+      if (dailyEvent({ type: 'cook', item: res.item, tool: applianceId })) setTimeout(onDaily, 600);
       const el = placeBelow(applianceRect(applianceId), [res.item.id], 'drop-in');
       celebrate(res, el);
     },
@@ -81,11 +82,14 @@ async function boot() {
         : null;
       await showReview(r, pending, { onPostcard: savePostcard });
       updateTop();
+      gain({ type: 'serve', stars: r.score.stars, firstTime: r.firstTime, newBest: r.newBest });
+      if (r.isNewSig) classicFound(r.dish.sig || r.dish.mainSig);
+      served();
       if (r.favFirst) {
         play('discover');
         toast({ kind: 'sig', title: '♥', body: esc(t('review.favFound', { flavour: t(`flavour.${weeklyFavourite()}`), n: db.cozy.hearts.favouriteBonus })), ms: 5000 });
       }
-      if (dailyEvent({ type: 'serve', dish: r.dish, stars: r.score.stars })) dailyDone();
+      if (dailyEvent({ type: 'serve', dish: r.dish, stars: r.score.stars })) onDaily();
     },
   });
 
@@ -97,12 +101,14 @@ async function boot() {
   initAtmosphere();
   initSettings({ startTutorial: () => startTutorial() });
   initDaily();
+  initChef();
   initVisitors({
     selectedIds: peekSelected,
     removeSelected: takeSelected,
     isPaused: () => !document.getElementById('title').hidden,
-    onDaily: dailyDone,
+    onDaily,
     onArrive: catNotice,
+    onHappy: () => gain({ type: 'visitor' }),
   });
   initCat({ selectedIds: peekSelected, removeSelected: takeSelected });
 
@@ -122,6 +128,13 @@ async function boot() {
   await showTitle({ openBook, openAi: openAiPanel });
   // brand-new cooks get a little lesson first; the AI offer waits until it's over
   if (wantsTutorial()) startTutorial(scheduleOffer); else scheduleOffer();
+  welcomeBack();
+}
+
+/** Today's recipe card was just finished. */
+function onDaily() {
+  dailyDone();
+  gain({ type: 'daily' });
 }
 
 const HAND_SOUND = { squeeze: 'stir', peel: 'pick', crack: 'chop', tear: 'poof', shape: 'grind', toss: 'stir', season: 'freeze', crumble: 'grind', garnish: 'freeze' };
@@ -173,6 +186,8 @@ function juice(res, el) {
 function celebrate(res, el) {
   if (!res || !el) return;
   juice(res, el);
+  gain({ type: 'cook', isNew: res.isNew, isNewSig: res.isNewSig });
+  if (res.isNewSig) classicFound(res.item.sig);
   const aiNaming = askAIName(res);
   if (res.isNewSig) {
     setTimeout(() => {

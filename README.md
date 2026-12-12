@@ -52,6 +52,12 @@ Progress is saved separately for each way of playing (and each website), so the 
 * The **📝 button** is **today's recipe card**: one small goal a day (e.g. "Cook something with honey" or "Use the whisk"). Finish it for 5 hearts. A red dot means it's still waiting.
 * **Madame Purrline has a favourite flavour each week** (sweet, salty, sour, rich, fresh, spicy or umami). It's a secret: serve her something strongly of that flavour and she gives extra stars, mentions it in her review and gives you bonus hearts. Once found, the Recipe Book shows it until next week.
 
+### ⭐ Reasons to come back
+* **Chef level:** the badge in the top bar shows your level and a bar that fills as you cook, serve and make friends happy. Every new level gives you a present of hearts. It also shows how many of the classic dishes you've found, with a present of hearts at 5, 10, 25, 50, 75, 100 and more.
+* **Personal bests:** serve a dish again and Madame Purrline remembers your best score for it. Beat it and you get a **New best!** badge and extra chef points.
+* **Mystery dish of the day:** today's card (📝) shows a pencil sketch of one classic you haven't found yet, with its first letters and the tool that finishes it. Find it today for bonus hearts. A new one comes every day.
+* **Stamp card:** serve a dish on any day to get that day's stamp. Seven stamps fill the card and give 15 hearts. The days don't have to be in a row, so a missed day never costs you anything.
+
 ### 🐈 Kitchen life
 * **Mochi the kitchen cat** naps, sits, washes her paws and wanders along the front of the counter. **Tap her** for a purr (and 1 ♥ the first time each day). Drop a **treat** on her (fish, chicken, milk, cream or cheese) and she's thrilled: 2 ♥ once a day. She politely refuses things that are bad for cats, like chocolate, onion or garlic.
 * **Seasons follow your calendar.** The view from the window changes (spring blossom, summer butterflies, autumn leaves, winter snow) and the pantry gets an **In season** section with 6 seasonal ingredients: pumpkin, pear, cranberries, chestnuts, figs and sweet potato in autumn; clementine, parsnip, kale, pomegranate, Brussels sprouts and leek in winter; asparagus, peas, rhubarb, radish, spring onion and elderflower in spring; watermelon, zucchini, cherries, apricot, raspberries and plums in summer. There are seasonal classics to find too (Pumpkin Soup, Roasted Parsnips, Cherry Pie…). The Recipe Book hints which season a missing classic needs.

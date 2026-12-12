@@ -93,7 +93,7 @@ function dishes() {
 }
 
 /** The dish a classic's recipe makes, cooked once and remembered (for its sketch). */
-function sketchOf(sig) {
+export function sketchOf(sig) {
   if (!sig.how) return null;
   if (!sketchCache.has(sig.id)) {
     try { sketchCache.set(sig.id, cookHow(db.engine, sig.how)); } catch { sketchCache.set(sig.id, null); }
@@ -102,7 +102,7 @@ function sketchOf(sig) {
 }
 
 /** Who does the last step of a recipe: "the Oven", "your Hands"… */
-function toolFor(op) {
+export function toolFor(op) {
   if (op === 'plate') return t('tool.plate');
   const tool = db.handTools.find((h) => h.op === op && !h.menu) || db.appliances.find((a) => a.op === op);
   return tool ? t(`tool.${tool.id}`) : t('tool.hands');
