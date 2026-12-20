@@ -584,6 +584,24 @@ async function startGame(page, { lesson = false } = {}) {
   check(await mp.evaluate(() => document.getElementById('rack').scrollLeft) > rl0, 'touch: sideways swipe scrolls the hand tools');
   check(await mp.locator('#table .chip').count() === 1, 'touch: swiping did not drop or use anything');
 
+  // ---------------- other phone and tablet sizes ----------------
+  console.log('Phones on their side, small phones and tablets:');
+  for (const [label, width, height] of [['small phone', 320, 568], ['phone on its side', 844, 390], ['small phone on its side', 667, 375], ['tablet upright', 768, 1024], ['tablet on its side', 1024, 768]]) {
+    const sc = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true });
+    const sp = await sc.newPage();
+    watch(sp, label);
+    await sp.goto(BASE);
+    await sp.waitForSelector('body.ready'); await startGame(sp);
+    const fits = await sp.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.body.scrollWidth <= innerWidth
+      && [...document.querySelectorAll('.topbar > *, .top-actions > *')].filter((e) => e.offsetParent).every((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + .5; }));
+    check(fits, `${label} (${width}×${height}): nothing sticks out and every top button is on screen`);
+    const tb = await sp.locator('#table').boundingBox();
+    check(tb.height >= 100, `${label}: the counter has room to cook (${Math.round(tb.height)}px tall)`);
+    const tilesOk = await sp.evaluate(() => [...document.querySelectorAll('.tile')].some((t) => { const r = t.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && r.height >= 50; }));
+    check(tilesOk, `${label}: full-size pantry tiles are on screen`);
+    await sc.close();
+  }
+
   // ---------------- one-file version, opened straight from disk ----------------
   console.log('One-file index.html (double-clicked, no server):');
   let upToDate = true;

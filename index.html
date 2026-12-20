@@ -11,6 +11,11 @@
   <title>Kitchenria</title>
   <meta name="description" content="A cosy cooking game. Stack ingredients, squish, chop, whisk, fry and bake them, then serve your dish to the critic.">
   <meta name="theme-color" content="#f6ead6">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Kitchenria">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="format-detection" content="telephone=no">
   <style>
 /* =====================================================================
    Kitchenria — main stylesheet
@@ -51,7 +56,7 @@
 }
 
 * { box-sizing: border-box; }
-html, body { height: 100%; margin: 0; overflow: hidden; max-width: 100vw; }
+html, body { height: 100%; margin: 0; overflow: hidden; max-width: 100vw; overscroll-behavior: none; }
 html { font-size: calc(16px * var(--text-scale)); } /* Settings → Text size scales everything written in rem */
 body {
   font-family: var(--font);
@@ -61,13 +66,16 @@ body {
   overflow: hidden;
   display: grid;
   grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr); /* a crowded top bar must never widen the page past the screen */
   height: 100dvh;
   -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none; /* no "save image" pop-up when a finger rests on food */
+  -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
   user-select: none;
   -webkit-user-select: none;
 }
 button, input, select { font: inherit; color: inherit; }
-button { cursor: pointer; }
+button { cursor: pointer; touch-action: manipulation; } /* quick taps never zoom the page */
 svg { overflow: visible; }
 
 :focus-visible { outline: 3px dashed var(--red); outline-offset: 3px; border-radius: 12px; }
@@ -86,7 +94,7 @@ svg { overflow: visible; }
 .logo { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1.55rem; font-weight: 650; letter-spacing: .5px; }
 .logo svg { width: 34px; height: 34px; }
 .book-summary { margin-left: auto; font-size: .88rem; font-weight: 520; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.top-actions { display: flex; gap: 8px; }
+.top-actions { display: flex; gap: 8px; min-width: 0; }
 .icon-btn {
   display: inline-flex; align-items: center; gap: 6px;
   min-height: 40px; padding: 6px 12px;
@@ -930,8 +938,8 @@ dialog.book-dialog { width: min(760px, 96vw); max-width: 96vw; }
   .t-critic { right: 2vw; width: 84px; }
 }
 
-/* ---------- 10. small screens: pantry moves to the bottom ---------- */
-@media (max-width: 760px), (max-height: 520px) and (orientation: portrait) {
+/* ---------- 10. small screens (and tablets held upright): pantry moves to the bottom ---------- */
+@media (max-width: 760px), (max-height: 520px) and (orientation: portrait), (max-width: 1100px) and (orientation: portrait) {
   :root { --chip: 80px; --tile: 66px; }
   .topbar { gap: 6px; padding-top: max(6px, env(safe-area-inset-top)); }
   .logo { font-size: 1.2rem; }
@@ -986,11 +994,103 @@ dialog.book-dialog { width: min(760px, 96vw); max-width: 96vw; }
   .tile-art { width: 42px; height: 42px; }
 }
 
+/* mid-sized screens (tablets, small laptop windows): icons only, so the top bar fits */
+@media (max-width: 1100px) {
+  .btn-label, .chef-classics { display: none; }
+  .ai-btn .ai-status { display: none; }
+  .ai-btn.busy .ai-status { display: inline; }
+  .topbar { gap: 8px; }
+  .book-summary { min-width: 0; }
+}
 @media (max-width: 520px) {
   .book-summary { display: none; }
+  .topbar { padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); }
   .top-actions { gap: 4px; margin-left: auto; }
-  .icon-btn { padding: 5px 7px; }
-  .icon-btn svg { width: 20px; height: 20px; }
+  .icon-btn { min-height: 36px; padding: 4px 6px; gap: 3px; }
+  .icon-btn svg { width: 19px; height: 19px; }
+}
+/* narrow phones: every top button still fits on one row */
+@media (max-width: 400px) {
+  .logo { display: none; }
+  .topbar { gap: 4px; }
+  .top-actions { gap: 3px; }
+  .icon-btn { padding: 4px 5px; }
+  .chef-bar { padding: 2px 6px 2px 3px; font-size: .74rem; }
+}
+@media (max-width: 345px) {
+  .icon-btn { padding: 3px 3px; min-height: 34px; }
+  .icon-btn svg { width: 17px; height: 17px; }
+  .hearts-pill { padding: 3px 4px; }
+}
+
+/* short phones held upright: one row of pantry tiles leaves the counter room to cook */
+@media (max-width: 760px) and (max-height: 740px) and (orientation: portrait) {
+  .wall { height: 84px; }
+  .hand-tool-art { width: 40px; height: 40px; }
+  .appliance-art { width: 34px; height: 34px; }
+  .shelf-head { padding-top: 6px; }
+  .shelf-grid { height: calc(84px + 18px); grid-template-rows: 80px; padding-bottom: 8px; }
+  .table-hint { padding: 8px 12px; gap: 4px; font-size: .8rem; line-height: 1.3; width: 92%; }
+  .hint-big { font-size: 1.05rem; }
+}
+
+/* ---------- 10b. phones on their side: slim pantry on the right, room for the counter ---------- */
+@media (max-height: 520px) and (orientation: landscape) {
+  :root { --chip: 70px; --tile: 60px; }
+  .topbar { gap: 6px; padding-top: 3px; padding-bottom: 3px; border-bottom-width: 2.5px; }
+  .logo { font-size: 1.1rem; }
+  .logo svg { width: 24px; height: 24px; }
+  .logo span, .book-summary, .btn-label, .chef-xp, .chef-classics { display: none; }
+  .ai-btn .ai-status { display: none; }
+  .ai-btn.busy .ai-status { display: inline; }
+  .top-actions { gap: 4px; margin-left: auto; }
+  .icon-btn { min-height: 32px; padding: 2px 8px; }
+  .icon-btn svg { width: 18px; height: 18px; }
+  .layout { grid-template-columns: minmax(0, 1fr) clamp(190px, 30vw, 280px); }
+  .scene { padding-left: env(safe-area-inset-left); }
+  .wall { height: 68px; padding: 0; border-bottom-width: 6px; }
+  .window-wrap, .decor-frame, .decor-hang { display: none; }
+  .decor-lights { height: 14px; }
+  .rack { justify-content: flex-start; padding: 6px 6px 0; }
+  .rail-wrap::before { top: 12px; height: 7px; }
+  .hand-tool { width: 54px; }
+  .hand-tool-art { width: 34px; height: 34px; }
+  .hand-tool-name { font-size: .64rem; }
+  .appliances { padding: 4px 6px; gap: 5px; align-items: flex-start; border-bottom-width: 5px; }
+  .appliance { width: 62px; padding: 2px 2px 4px; gap: 2px; }
+  .appliance.op-plate { width: 112px; }
+  .appliance-art { width: 30px; height: 30px; }
+  .appliance-name { font-size: .64rem; margin-top: -4px; }
+  .appliance-verb { display: none; }
+  .slot { width: 20px; height: 20px; }
+  .serve-btn { min-width: 70px; font-size: .78rem; padding: 0 10px; }
+  .cat { width: 70px; height: 52px; }
+  .table-hint { padding: 8px 12px; gap: 4px; font-size: .8rem; line-height: 1.3; width: min(440px, 92%); }
+  .hint-big { font-size: 1rem; }
+  .toasts { bottom: 6px; gap: 4px; }
+  .toast { padding: 4px 12px; font-size: .78rem; gap: 8px; }
+  .toast-text strong { font-size: .88rem; }
+  .toast-art { width: 34px; height: 34px; }
+  .shelf { padding-right: env(safe-area-inset-right); padding-bottom: env(safe-area-inset-bottom); }
+  .shelf-head { padding: 6px 8px 4px; gap: 4px; }
+  .shelf-toggle h2 { font-size: .95rem; }
+  .search input { font-size: 16px; padding: 3px 0; } /* 16px stops iPhones from zooming in */
+  .filters { flex-wrap: nowrap; padding: 2px 8px 4px; gap: 4px; }
+  .filters button { font-size: .76rem; padding: 1px 9px; }
+  /* undo the phone-upright sideways strip: here the pantry is a slim column that scrolls up and down */
+  .shelf-head { flex-direction: row; align-items: center; gap: 6px; }
+  .shelf-tools { flex: 1; min-width: 0; }
+  .shelf-grid {
+    flex: 1; min-height: 0; height: auto;
+    grid-auto-flow: row; grid-template-rows: none; grid-auto-columns: auto;
+    grid-template-columns: repeat(auto-fill, minmax(var(--tile), 1fr));
+    overflow-x: hidden; overflow-y: auto;
+    gap: 6px; padding: 4px 8px 12px; background: none;
+  }
+  .shelf-section { grid-column: 1 / -1; grid-row: auto; writing-mode: horizontal-tb; rotate: none; margin: 4px 0 -2px; border: 0; border-bottom: 2px dashed rgba(74, 52, 38, .3); text-align: left; font-size: .7rem; }
+  .tile { min-height: 72px; padding: 4px 3px; touch-action: pan-y; }
+  .tile-art { width: 36px; height: 36px; }
+  .tile-name { font-size: calc(.66rem * var(--text-scale)); }
 }
 
 /* ---------- 11. reduced motion ---------- */
