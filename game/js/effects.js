@@ -1,4 +1,5 @@
 // effects.js — little celebrations: sparkle bursts, toast messages and bounces.
+import { t } from './i18n.js';
 
 const prefersReducedMotion = () =>
   document.documentElement.classList.contains('reduce-motion') ||
@@ -86,13 +87,30 @@ export function esc(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-/** Saves a file to the player's Downloads folder (works offline too). */
-export function downloadBlob(blob, name) {
+/** True when the game runs as a Claude artifact (a page on claude.ai). */
+export const inArtifact = () => typeof window !== 'undefined' && typeof window.claude?.use === 'function';
+
+/**
+ * Saves a file to the player's Downloads folder (works offline too).
+ * Inside a Claude artifact the page may not download by itself, so it asks the
+ * artifact's "downloads" helper, which shows the player a confirmation first.
+ * Resolves true when the file was saved, false when it wasn't.
+ */
+export async function downloadBlob(blob, name) {
+  if (inArtifact()) {
+    const dl = await window.claude.use('downloads').catch(() => null);
+    if (!dl) { toast({ kind: 'soft', body: esc(t('download.failed')), ms: 3600 }); return false; }
+    try { await dl.save({ filename: name, data: blob }); return true; } catch (e) {
+      if (e?.code !== 'declined') toast({ kind: 'soft', body: esc(t('download.failed')), ms: 3600 });
+      return false;
+    }
+  }
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url; a.download = name;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
+  return true;
 }
 
 // ---------- juice: small physical touches that make the kitchen feel alive ----------

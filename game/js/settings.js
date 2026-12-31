@@ -126,12 +126,12 @@ function confirmBox(dlg, text, yes, onYes) {
 }
 
 /** Downloads a small file with the whole kitchen in it. */
-function exportSave() {
+async function exportSave() {
   saveNow();
   const data = { kitchenria: 1, saved: new Date().toISOString(), save: state, aiTexts: exportTexts() };
   const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
   const day = new Date().toISOString().slice(0, 10);
-  downloadBlob(blob, `kitchenria-backup-${day}.json`);
+  if (!(await downloadBlob(blob, `kitchenria-backup-${day}.json`))) return;
   play('coin');
   toast({ kind: 'soft', body: esc(t('settings.exported')), ms: 3200 });
 }

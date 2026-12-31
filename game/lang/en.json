@@ -1684,7 +1684,7 @@
   "settings.resetSure": "Start over? Your dishes, classics, hearts, decorations and friends will all be forgotten. (Download a backup first if you might want them back.)",
   "settings.resetYes": "Yes, start over",
   "settings.cancel": "Keep my kitchen",
-  "settings.exported": "Backup saved to your Downloads folder.",
+  "settings.exported": "Backup saved. Keep it somewhere safe!",
   "settings.importBad": "That file isn't a Kitchenria backup.",
   "settings.importSure": "Load this backup from {date} ({n} dishes)? It replaces the kitchen you have now.",
   "settings.importYes": "Yes, load it",
@@ -1702,5 +1702,6 @@
   "tut.finish": "Let’s cook!",
   "postcard.make": "Postcard",
   "postcard.greetings": "Greetings from my kitchen!",
-  "postcard.saved": "Postcard saved to your Downloads folder. Send it to someone you love!"
+  "postcard.saved": "Postcard saved. Send it to someone you love!",
+  "download.failed": "This file couldn't be saved here. Open Kitchenria in a browser on a computer to save it."
 }

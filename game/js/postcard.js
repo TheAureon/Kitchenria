@@ -104,7 +104,7 @@ export async function savePostcard(rec) {
   const blob = await makePostcard(rec);
   if (!blob) return;
   const slug = rec.dish.name.toLowerCase().normalize('NFD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '') || 'dish';
-  downloadBlob(blob, `kitchenria-postcard-${slug}.png`);
+  if (!(await downloadBlob(blob, `kitchenria-postcard-${slug}.png`))) return;
   play('coin');
   toast({ kind: 'soft', body: esc(t('postcard.saved')), ms: 3000 });
 }

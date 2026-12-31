@@ -5,16 +5,20 @@
 
 import { ai, onAiChange, checkSupport, enableAI, startAI, turnOffAI, deleteModel, isDownloaded, markAsked, aiSettings } from './ai.js';
 import { t } from './i18n.js';
-import { esc, toast } from './effects.js';
+import { esc, toast, inArtifact } from './effects.js';
 import { play } from './audio.js';
 
 let dlg, btn, statusEl;
 let support = null;
 let downloaded = false;
 
+// Inside a Claude artifact the page may not download the AI model, so the helper stays hidden there.
+export const aiAvailable = () => !inArtifact();
+
 export function initAiUi() {
   dlg = document.getElementById('ai-panel');
   btn = document.getElementById('btn-ai');
+  if (!aiAvailable()) { btn.hidden = true; document.body.classList.add('no-ai'); return; }
   statusEl = document.getElementById('ai-status');
   btn.addEventListener('click', () => { play('click'); openPanel(); });
   onAiChange(() => { updateButton(); if (dlg.open) render(); });
@@ -26,6 +30,7 @@ export function initAiUi() {
 
 /** Offers the AI once, a moment after the player starts cooking. */
 export function scheduleOffer() {
+  if (!aiAvailable()) return;
   if (!aiSettings().on && !aiSettings().asked) setTimeout(showOffer, 2500);
 }
 

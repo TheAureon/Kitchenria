@@ -1170,3 +1170,6 @@ dialog.book-dialog { width: min(760px, 96vw); max-width: 96vw; }
 
 @media (max-width: 760px) { .chef-xp { width: 36px; } .chef-classics { display: none; } }
 @media (max-width: 520px) { .chef-bar { margin-left: auto; } .chef-xp { display: none; } }
+
+/* inside a Claude artifact the AI helper can't download its model, so its buttons hide */
+.no-ai #btn-ai, .no-ai #title [data-a="ai"] { display: none !important; }
