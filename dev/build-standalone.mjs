@@ -93,6 +93,9 @@ if (/<\/script/i.test(webllm)) throw new Error('vendor/web-llm/web-llm.js contai
 swap('</body>', `<script type="text/plain" id="webllm-src">${webllm}</script>\n<script>\n${packedJs}\n</script>\n<script>\n${js}\n</script>\n</body>`);
 html = html.replace('<!doctype html>', '<!doctype html>\n<!--\n  Kitchenria — the one-file version. Double-click to play, no Terminal needed.\n  This file is BUILT from the game/ folder by dev/build-standalone.mjs.\n  Don\'t edit it by hand: change the files in game/ and rebuild instead.\n-->');
 
+// a raw U+FFFD (it sits inside a string in the AI library) is written as a JS escape, so pages hosts accept the file
+html = html.replace(/\uFFFD/g, '\\uFFFD');
+
 if (process.argv.includes('--check')) {
   const same = existsSync(OUT) && readFileSync(OUT, 'utf8') === html;
   console.log(same ? 'index.html is up to date.' : 'index.html is OUT OF DATE: run  node dev/build-standalone.mjs');
